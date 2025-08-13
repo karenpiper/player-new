@@ -1,11 +1,10 @@
-import { Music, Play, ExternalLink, Volume2, Heart, Pause } from 'lucide-react';
+import { Music, Play, ExternalLink, Volume2, Pause, SkipBack, SkipForward } from 'lucide-react';
 import { SpinningRecord } from './SpinningRecord';
 import { motion } from 'motion/react';
 import { useState } from 'react';
 
 export function PlaylistModule() {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isLiked, setIsLiked] = useState(false);
 
   const artists = [
     "Frank Ocean", "Baby Keem", "Kendrick Lamar",
@@ -27,49 +26,56 @@ export function PlaylistModule() {
     console.log('Playing playlist...');
   };
 
+  const handleSkipBack = () => {
+    console.log('Skip back...');
+  };
+
+  const handleSkipForward = () => {
+    console.log('Skip forward...');
+  };
+
   const handleSpotifyLink = () => {
     window.open('https://open.spotify.com/playlist/example', '_blank');
   };
 
-  const handleLike = () => {
-    setIsLiked(!isLiked);
-  };
-
-  // Sound wave bars data - heights will animate based on play state
-  const soundBars = Array.from({ length: 20 }, (_, i) => ({
+  // Enhanced sound wave bars data with more variety - increased count for full width
+  const soundBars = Array.from({ length: 40 }, (_, i) => ({
     id: i,
-    baseHeight: Math.random() * 60 + 20,
-    delay: i * 0.1
+    baseHeight: Math.random() * 70 + 15,
+    delay: i * 0.02,
+    speed: 0.5 + Math.random() * 1.0
   }));
 
   return (
-    <div className="w-[28rem] h-[700px] bg-gradient-to-br from-green-900 via-emerald-800 to-green-900 rounded-2xl p-6 text-white shadow-2xl relative overflow-hidden">
+    <div className="w-[28rem] h-[450px] bg-card dark border border-border rounded-2xl p-4 text-card-foreground shadow-2xl relative overflow-hidden" style={{
+      background: 'linear-gradient(135deg, #052e16 0%, #064e3b 50%, #065f46 100%)'
+    }}>
       {/* Animated Background Waves */}
       <motion.div 
         className="absolute inset-0 opacity-20"
         animate={{ 
           background: [
-            "radial-gradient(circle at 30% 20%, #10b981 0%, transparent 50%)",
-            "radial-gradient(circle at 70% 80%, #059669 0%, transparent 50%)",
-            "radial-gradient(circle at 20% 60%, #047857 0%, transparent 50%)",
-            "radial-gradient(circle at 30% 20%, #10b981 0%, transparent 50%)"
+            "radial-gradient(circle at 30% 20%, hsl(var(--chart-2)) 0%, transparent 50%)",
+            "radial-gradient(circle at 70% 80%, hsl(var(--chart-2) / 0.8) 0%, transparent 50%)",
+            "radial-gradient(circle at 20% 60%, hsl(var(--chart-2) / 0.6) 0%, transparent 50%)",
+            "radial-gradient(circle at 30% 20%, hsl(var(--chart-2)) 0%, transparent 50%)"
           ]
         }}
         transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
       />
 
       {/* Musical Note Particles */}
-      {[...Array(8)].map((_, i) => (
+      {[...Array(6)].map((_, i) => (
         <motion.div
           key={i}
-          className="absolute text-green-400/30"
+          className="absolute text-chart-2/30"
           style={{
             left: `${Math.random() * 100}%`,
             top: `${Math.random() * 100}%`,
-            fontSize: `${12 + Math.random() * 8}px`
+            fontSize: `${10 + Math.random() * 6}px`
           }}
           animate={{
-            y: [0, -40, 0],
+            y: [0, -30, 0],
             rotate: [0, 180, 360],
             opacity: [0.3, 1, 0.3]
           }}
@@ -86,7 +92,7 @@ export function PlaylistModule() {
 
       {/* Header */}
       <motion.div 
-        className="flex items-center gap-3 mb-6 relative z-10"
+        className="flex items-center gap-3 mb-3 relative z-10"
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
@@ -98,9 +104,9 @@ export function PlaylistModule() {
           }}
           transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
         >
-          <Music className="w-5 h-5 text-green-400" />
+          <Music className="w-4 h-4 text-chart-2" />
         </motion.div>
-        <h1 className="text-lg tracking-wide">THIS WEEK SOUNDS LIKE</h1>
+        <h1 className="text-base tracking-wide font-medium text-white">THIS WEEK SOUNDS LIKE</h1>
         
         {/* Volume Indicator */}
         <motion.div
@@ -110,11 +116,11 @@ export function PlaylistModule() {
           }}
           transition={{ duration: 0.5, repeat: isPlaying ? Infinity : 0 }}
         >
-          <Volume2 className={`w-5 h-5 ${isPlaying ? 'text-green-400' : 'text-gray-500'}`} />
+          <Volume2 className={`w-4 h-4 ${isPlaying ? 'text-chart-2' : 'text-muted-foreground'}`} />
         </motion.div>
       </motion.div>
 
-      {/* Central Spinning Record with Large Album Artwork */}
+      {/* Central Album Cover with Spinning Record */}
       <motion.div
         initial={{ scale: 0, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -124,50 +130,37 @@ export function PlaylistModule() {
           albumArtwork={albumArtwork}
           fallbackImage={submitterPhoto}
           albumTitle="AN ACTUAL GOOD PLAYLIST"
+          creatorPhoto={submitterPhoto}
+          playlistName="AN ACTUAL GOOD PLAYLIST"
         />
       </motion.div>
 
       {/* Playlist Title */}
       <motion.div 
-        className="text-center mb-4 relative"
+        className="text-center mb-2 relative"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.4 }}
       >
         <motion.h2 
-          className="text-xl mb-1"
-          whileHover={{ scale: 1.05, color: "#10b981" }}
+          className="text-lg mb-1 font-medium text-white"
+          whileHover={{ scale: 1.05 }}
           transition={{ type: "spring", stiffness: 300 }}
         >
           AN ACTUAL GOOD PLAYLIST
         </motion.h2>
-        <p className="text-green-300">by Karen Piper</p>
-        
-        {/* Like Button */}
-        <motion.button
-          className="absolute -right-2 top-0"
-          onClick={handleLike}
-          whileTap={{ scale: 0.8 }}
-          animate={{ 
-            scale: isLiked ? [1, 1.3, 1] : 1
-          }}
-          transition={{ duration: 0.3 }}
-        >
-          <Heart 
-            className={`w-6 h-6 ${isLiked ? 'text-red-500 fill-current' : 'text-gray-400'}`} 
-          />
-        </motion.button>
+        <p className="text-emerald-300 text-sm">by Karen Piper</p>
       </motion.div>
 
       {/* Current Track Info */}
       <motion.div 
-        className="text-center mb-6"
+        className="text-center mb-2"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.6, delay: 0.6 }}
       >
         <motion.p 
-          className="text-green-200 text-sm mb-1"
+          className="text-xs mb-1 text-emerald-200"
           animate={{ 
             opacity: isPlaying ? [0.7, 1, 0.7] : 1
           }}
@@ -177,52 +170,77 @@ export function PlaylistModule() {
         </motion.p>
       </motion.div>
 
-      {/* Action Buttons */}
+      {/* All Controls on One Line */}
       <motion.div 
-        className="flex gap-3 mb-6"
+        className="flex items-center justify-center gap-3 mb-2"
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.6, delay: 0.6 }}
       >
-        {/* Play/Pause Button */}
+        {/* Skip Back Button */}
+        <motion.button 
+          onClick={handleSkipBack}
+          className="w-10 h-10 bg-emerald-800/50 hover:bg-emerald-700/50 transition-colors duration-200 text-white rounded-full flex items-center justify-center shadow-lg"
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.9 }}
+        >
+          <SkipBack className="w-4 h-4" fill="currentColor" />
+        </motion.button>
+
+        {/* Play/Pause Button - larger and central */}
         <motion.button 
           onClick={handlePlay}
-          className={`flex-1 ${isPlaying ? 'bg-green-600' : 'bg-green-500'} hover:bg-green-600 transition-colors duration-200 text-white py-3 px-6 rounded-full flex items-center justify-center gap-2 shadow-lg relative overflow-hidden`}
-          whileHover={{ scale: 1.05 }}
+          className={`w-12 h-12 ${isPlaying ? 'bg-chart-2/90' : 'bg-chart-2'} hover:bg-chart-2/80 transition-colors duration-200 text-white rounded-full flex items-center justify-center shadow-lg relative overflow-hidden`}
+          whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.95 }}
         >
           {/* Pulsing background when playing */}
           {isPlaying && (
             <motion.div
-              className="absolute inset-0 bg-green-400"
-              animate={{ opacity: [0.3, 0.6, 0.3] }}
+              className="absolute inset-0 bg-chart-2/60 rounded-full"
+              animate={{ 
+                scale: [1, 1.2, 1],
+                opacity: [0.3, 0.6, 0.3] 
+              }}
               transition={{ duration: 1, repeat: Infinity }}
             />
           )}
           
           <motion.div
-            className="relative z-10 flex items-center gap-2"
+            className="relative z-10 flex items-center justify-center"
             animate={{ rotate: isPlaying ? [0, 5, -5, 0] : 0 }}
             transition={{ duration: 0.5, repeat: isPlaying ? Infinity : 0 }}
           >
             {isPlaying ? (
               <Pause className="w-5 h-5" fill="currentColor" />
             ) : (
-              <Play className="w-5 h-5" fill="currentColor" />
+              <Play className="w-5 h-5 ml-0.5" fill="currentColor" />
             )}
-            {isPlaying ? 'PAUSE' : 'PLAY'}
           </motion.div>
         </motion.button>
 
-        {/* Spotify Button */}
+        {/* Skip Forward Button */}
+        <motion.button 
+          onClick={handleSkipForward}
+          className="w-10 h-10 bg-emerald-800/50 hover:bg-emerald-700/50 transition-colors duration-200 text-white rounded-full flex items-center justify-center shadow-lg"
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.9 }}
+        >
+          <SkipForward className="w-4 h-4" fill="currentColor" />
+        </motion.button>
+
+        {/* Separator */}
+        <div className="w-px h-8 bg-emerald-600/50 mx-2"></div>
+
+        {/* Spotify Link Button - compact version */}
         <motion.button 
           onClick={handleSpotifyLink}
-          className="flex-1 bg-gray-700 hover:bg-gray-600 transition-colors duration-200 text-white py-3 px-6 rounded-full flex items-center justify-center gap-2 shadow-lg relative overflow-hidden"
+          className="bg-emerald-800 hover:bg-emerald-700 transition-colors duration-200 text-white py-2 px-4 rounded-full flex items-center gap-2 shadow-lg relative overflow-hidden font-medium text-sm"
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
         >
           <motion.div
-            className="absolute inset-0 bg-green-500"
+            className="absolute inset-0 bg-chart-2"
             initial={{ x: "-100%" }}
             whileHover={{ x: "0%" }}
             transition={{ type: "tween", duration: 0.3 }}
@@ -230,29 +248,29 @@ export function PlaylistModule() {
           
           <div className="relative z-10 flex items-center gap-2">
             <motion.div 
-              className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center"
+              className="w-4 h-4 bg-chart-2 rounded-full flex items-center justify-center"
               animate={{ rotate: [0, 360] }}
               transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
             >
-              <div className="w-3 h-3 bg-black rounded-full relative">
-                <div className="absolute top-0.5 left-0.5 w-2 h-2 border-2 border-green-500 rounded-full"></div>
-                <div className="absolute top-1 left-1 w-1 h-1 border border-green-500 rounded-full"></div>
+              <div className="w-2.5 h-2.5 bg-emerald-950 rounded-full relative">
+                <div className="absolute top-0.5 left-0.5 w-1.5 h-1.5 border border-chart-2 rounded-full"></div>
+                <div className="absolute top-0.5 left-0.5 w-0.5 h-0.5 border border-chart-2 rounded-full"></div>
               </div>
             </motion.div>
             SPOTIFY
             <motion.div
-              animate={{ x: [0, 3, 0] }}
+              animate={{ x: [0, 2, 0] }}
               transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
             >
-              <ExternalLink className="w-4 h-4" />
+              <ExternalLink className="w-3 h-3" />
             </motion.div>
           </div>
         </motion.button>
       </motion.div>
 
-      {/* Sound Wave Visualizer */}
+      {/* Enhanced Sound Wave Visualizer - Constrained between controls and track info */}
       <motion.div 
-        className="flex items-end justify-center gap-1 h-16 mb-4"
+        className="flex items-end justify-center gap-0.5 h-8 mb-2 px-2 w-full"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 1 }}
@@ -260,22 +278,24 @@ export function PlaylistModule() {
         {soundBars.map((bar) => (
           <motion.div
             key={bar.id}
-            className="bg-gradient-to-t from-green-600 to-green-400 rounded-sm"
-            style={{ width: '8px' }}
+            className="bg-gradient-to-t from-chart-2/60 via-chart-2/80 to-chart-2 rounded-sm flex-1 min-w-[2px] max-w-[6px]"
             animate={{
               height: isPlaying 
                 ? [
-                    `${bar.baseHeight * 0.3}px`,
-                    `${bar.baseHeight}px`,
-                    `${bar.baseHeight * 0.6}px`,
-                    `${bar.baseHeight * 0.9}px`,
-                    `${bar.baseHeight * 0.4}px`
+                    `${Math.min(bar.baseHeight * 0.3, 24)}px`,
+                    `${Math.min(bar.baseHeight * 1.4, 28)}px`,
+                    `${Math.min(bar.baseHeight * 0.5, 20)}px`,
+                    `${Math.min(bar.baseHeight * 1.1, 26)}px`,
+                    `${Math.min(bar.baseHeight * 0.7, 22)}px`,
+                    `${Math.min(bar.baseHeight * 1.3, 27)}px`,
+                    `${Math.min(bar.baseHeight * 0.4, 18)}px`
                   ]
-                : `${bar.baseHeight * 0.3}px`,
-              opacity: isPlaying ? [0.6, 1, 0.8, 1, 0.7] : 0.4
+                : `${Math.min(bar.baseHeight * 0.3, 12)}px`,
+              opacity: isPlaying ? [0.5, 1, 0.7, 0.9, 0.8, 1, 0.6] : 0.4,
+              scaleY: isPlaying ? [1, 1.2, 0.8, 1.1, 0.9, 1.15, 0.85] : 1
             }}
             transition={{
-              duration: 0.8 + bar.delay,
+              duration: bar.speed,
               repeat: isPlaying ? Infinity : 0,
               ease: "easeInOut",
               delay: bar.delay
@@ -292,9 +312,9 @@ export function PlaylistModule() {
         transition={{ duration: 0.6, delay: 1.2 }}
       >
         <motion.p 
-          className="text-green-300 text-sm"
+          className="text-emerald-300 text-xs"
           animate={{ 
-            textShadow: ["0 0 5px rgba(16, 185, 129, 0.5)", "0 0 20px rgba(16, 185, 129, 0.8)", "0 0 5px rgba(16, 185, 129, 0.5)"]
+            textShadow: ["0 0 5px hsl(var(--chart-2) / 0.5)", "0 0 20px hsl(var(--chart-2) / 0.8)", "0 0 5px hsl(var(--chart-2) / 0.5)"]
           }}
           transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
         >
@@ -302,31 +322,36 @@ export function PlaylistModule() {
         </motion.p>
       </motion.div>
 
-      {/* Artists List */}
+      {/* Artists List - Centered */}
       <motion.div 
-        className="text-gray-300 text-xs leading-relaxed overflow-hidden relative"
+        className="text-emerald-200 text-xs leading-tight text-center px-2"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 1.4 }}
       >
-        <motion.div
-          animate={{ x: [0, -10, 0] }}
-          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+        <motion.p
+          className="break-words"
+          animate={{ 
+            opacity: [0.8, 1, 0.8]
+          }}
+          transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
         >
-          {artists.join(', ')}
-        </motion.div>
+          {artists.slice(0, 10).join(', ')}
+          <br />
+          {artists.slice(10).join(', ')}
+        </motion.p>
       </motion.div>
 
       {/* Floating Music Symbol */}
       <motion.div
-        className="absolute bottom-6 right-6"
+        className="absolute bottom-3 right-3"
         animate={{ 
-          y: [0, -15, 0],
-          rotate: [0, 20, -20, 0]
+          y: [0, -10, 0],
+          rotate: [0, 15, -15, 0]
         }}
         transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
       >
-        <div className="w-12 h-12 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full flex items-center justify-center shadow-lg">
+        <div className="w-8 h-8 bg-gradient-to-r from-chart-2 to-emerald-400 rounded-full flex items-center justify-center shadow-lg">
           <motion.div
             animate={{ scale: [1, 1.2, 1] }}
             transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
